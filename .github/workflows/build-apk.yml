@@ -17,9 +17,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Build debug APK
-        run: chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --console=plain --stacktrace \
+            -Dkotlin.compiler.execution.strategy=in-process \
+            "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            > build.log 2>&1
+
+      - name: Show errors
+        if: failure()
+        run: |
+          echo "===== LIGNES D'ERREUR ====="
+          grep -n -E "^e: |What went wrong|FAILED|OutOfMemory|Exception|error:" build.log | head -60 || true
+          echo "===== FIN DU LOG ====="
+          tail -60 build.log
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: kotatsu-apk
-          path: app/build/outputs/apk/**/*.apk
+          path: |
+            app/build/outputs/apk/**/*.apk
+            build.log
