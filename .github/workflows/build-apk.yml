@@ -16,6 +16,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Retirer les migrations auto (schemas absents du depot)
+        run: |
+          F=app/src/main/kotlin/org/koitharu/kotatsu/reader/data/erase/HiddenImagesDatabase.kt
+          sed -i '/^[[:space:]]*AutoMigration(from = /d' "$F"
+          grep -n "AutoMigration(from" "$F" || echo "migrations auto retirees"
+
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
