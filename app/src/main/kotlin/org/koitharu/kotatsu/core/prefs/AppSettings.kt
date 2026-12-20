@@ -90,9 +90,18 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() {
 			val raw = prefs.getString(KEY_NAV_MAIN, null)?.split(',')
 			return if (raw.isNullOrEmpty()) {
-				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.STATS, NavItem.FEED)
+				listOf(
+					NavItem.HISTORY,
+					NavItem.FAVORITES,
+					NavItem.EXPLORE,
+					NavItem.STATS,
+					NavItem.FEED,
+					NavItem.DOWNLOADS,
+				)
 			} else {
-				withStatsTab(raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) })
+				withDownloadsTab(
+					withStatsTab(raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) }),
+				)
 			}
 		}
 		set(value) {
@@ -701,6 +710,23 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		return updated
 	}
 
+	/**
+	 * Offers the Downloads tab once for existing layouts that still have room (up to 6 tabs).
+	 * Removing it afterwards sticks because of [KEY_NAV_DOWNLOADS_OFFERED].
+	 */
+	private fun withDownloadsTab(items: List<NavItem>): List<NavItem> {
+		if (prefs.getBoolean(KEY_NAV_DOWNLOADS_OFFERED, false)) {
+			return items
+		}
+		prefs.edit { putBoolean(KEY_NAV_DOWNLOADS_OFFERED, true) }
+		if (NavItem.DOWNLOADS in items || items.size >= NAV_ITEMS_MAX_WITH_STATS) {
+			return items
+		}
+		val updated = items + NavItem.DOWNLOADS
+		mainNavItems = updated
+		return updated
+	}
+
 	@get:FloatRange(from = 0.0, to = 0.5)
 	val defaultWebtoonZoomOut: Float
 		get() = prefs.getInt(KEY_WEBTOON_ZOOM_OUT, 0).coerceIn(0, 50) / 100f
@@ -1130,6 +1156,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val TIP_DISCOVER_DISMISS = "discover_dismiss"
 		private const val KEY_NAV_SOURCES_OFFERED = "nav_sources_offered"
 		private const val KEY_NAV_STATS_OFFERED = "nav_stats_offered"
+		private const val KEY_NAV_DOWNLOADS_OFFERED = "nav_downloads_offered"
 		private const val NAV_ITEMS_ALWAYS_FIT = 5
 		private const val NAV_ITEMS_MAX_WITH_STATS = 6
 		const val KEY_PREFETCH_CONTENT = "prefetch_content"
