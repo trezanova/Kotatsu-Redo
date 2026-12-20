@@ -42,6 +42,7 @@ import org.koitharu.kotatsu.discover.ui.DiscoverFragment
 import org.koitharu.kotatsu.explore.ui.ExploreFragment
 import org.koitharu.kotatsu.favourites.ui.container.FavouritesContainerFragment
 import org.koitharu.kotatsu.history.ui.HistoryListFragment
+import org.koitharu.kotatsu.local.ui.DownloadsListFragment
 import org.koitharu.kotatsu.local.ui.LocalListFragment
 import org.koitharu.kotatsu.stats.ui.StatsFragment
 import org.koitharu.kotatsu.suggestions.ui.SuggestionsFragment
@@ -200,6 +201,7 @@ class MainNavigationDelegate(
 			R.id.nav_bookmarks -> AllBookmarksFragment::class.java
 			R.id.nav_updated -> UpdatesFragment::class.java
 			R.id.nav_stats -> StatsFragment::class.java
+			R.id.nav_downloads -> DownloadsListFragment::class.java
 			else -> return false
 		}
 		if (!setPrimaryFragment(newFragment)) {
@@ -220,6 +222,7 @@ class MainNavigationDelegate(
 		is AllBookmarksFragment -> R.id.nav_bookmarks
 		is UpdatesFragment -> R.id.nav_updated
 		is StatsFragment -> R.id.nav_stats
+		is DownloadsListFragment -> R.id.nav_downloads
 		else -> 0
 	}
 
