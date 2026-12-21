@@ -16,6 +16,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Appliquer le patch (si present)
+        run: |
+          if [ -f patch-kotatsu.zip ]; then
+            unzip -o patch-kotatsu.zip
+            echo "patch applique"
+          else
+            echo "pas de patch"
+          fi
+
       - name: Retirer les migrations auto (schemas absents du depot)
         run: |
           F=app/src/main/kotlin/org/koitharu/kotatsu/reader/data/erase/HiddenImagesDatabase.kt
