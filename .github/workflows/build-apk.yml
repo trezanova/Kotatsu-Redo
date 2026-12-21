@@ -25,6 +25,12 @@ jobs:
             echo "pas de patch"
           fi
 
+      - name: Cle de signature fixe
+        run: |
+          mkdir -p ~/.android
+          cp ci-debug.keystore ~/.android/debug.keystore
+          echo "cle fixe installee"
+
       - name: Retirer les migrations auto (schemas absents du depot)
         run: |
           F=app/src/main/kotlin/org/koitharu/kotatsu/reader/data/erase/HiddenImagesDatabase.kt
